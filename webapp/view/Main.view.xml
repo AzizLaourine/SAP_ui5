@@ -1,0 +1,271 @@
+<mvc:View controllerName="com.uit.mla.tp1.controller.Main" displayBlock="true"
+  xmlns="sap.m"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:l="sap.ui.layout"
+  xmlns:tab="sap.ui.table"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:core="sap.ui.core" core:require="{
+		formatter: 'com/uit/mla/tp1/model/formatter'
+	}">
+
+  <Page showHeader="true">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="{i18n>appTitle}" level="H4"/>
+        </contentLeft>
+        <contentRight>
+          <Button id="messagePopoverBtn" icon="sap-icon://message-popup" text="{= ${/messages}.length > 0 ? ${/messages}.length + '' : ''}" type="{= ${/hasErrors} ? 'Negative' : ${/hasWarnings} ? 'Critical' : 'Default'}" press=".onOpenMessagePopover"/>
+        </contentRight>
+      </Bar>
+    </customHeader>
+
+    <content>
+      <Input value="{oModel2>/user/name}" valueLiveUpdate="true" placeholder="Votre nom..." width="300px" />
+      <Text text="Valeur actuelle : {oModel2>/user/name}" width="100%" class="mytitle"/>
+
+      <Input value="{oModel2>/user/email}" valueLiveUpdate="true" placeholder="Votre email..." width="300px" />
+      <Text text="Valeur actuelle : {oModel2>/user/email}" width="100%" />
+      <Text text="{= ${oModel2>/user/email}.includes('@') ? 'correct ✓' : 'incorrect ✗' }"/>
+
+      <Input value="{oModel2>/user/age}" valueLiveUpdate="true" placeholder="Votre age..." width="300px" />
+      <Text text="{= ${oModel2>/user/age} >= 18 ? 'Majeur ✓' : 'Mineur ✗'}"/>
+      <Button type="{= ${oModel2>/user/age} >= 18 ? 'Emphasized' : 'Reject'}"/>
+
+      <List headerText="Mes produits" items="{oModel>/products}">
+        <items>
+          <StandardListItem title="{oModel>name}" description="{= 'Prix : ' + ${oModel>price} + ' EUR'}" icon="{= ${oModel>price} >= 100 ? 'sap-icon://product' : 'sap-icon://machine' }" />
+          <!--Button text="Delete" type="Reject" />-->
+        </items>
+      </List>
+      <Title text="{i18n>COM.UIT.IT.SAYHELLO}"></Title>
+
+
+
+
+      <!-- TITLE -->
+      <Title text="{i18n>COM.UIT.IT.SAYHELLO}" />
+
+      <!-- PANEL -->
+      <Panel id="panelAdvancedInputs" headerText="3b.1 — Contrôles de saisie avancés" class="sapUiResponsiveMargin" expandable="true" expanded="true">
+
+        <content>
+
+          <VBox class="sapUiSmallMargin">
+
+            <Label text="{i18n>labelCity}" labelFor="cityComboBox" />
+
+            <ComboBox id="cityComboBox" value="{/form/city}" placeholder="{i18n>phCity}" filterSecondaryValues="true" width="300px" class="sapUiSmallMarginBottom" selectedKey="lyon">
+
+              <items>
+                <core:Item key="paris" text="Paris"/>
+                <core:Item key="lyon" text="Lyon"/>
+                <core:Item key="marseille" text="Marseille"/>
+                <core:Item key="toulouse" text="Toulouse"/>
+                <core:Item key="bordeaux" text="Bordeaux"/>
+                <core:Item key="nantes" text="Nantes"/>
+                <core:Item key="lille" text="Lille"/>
+                <core:Item key="strasbourg" text="Strasbourg"/>
+              </items>
+            </ComboBox>
+            <Label text="{i18n>labelLanguages}" labelFor="languagesMultiComboBox"/>
+            <MultiComboBox id="languagesMultiComboBox" placeholder="{i18n>phSkills}" width="400px" class="sapUiSmallMarginBottom">
+              <items>
+                <core:Item key="js" text="JavaScript"/>
+                <core:Item key="ui5" text="SAP UI5"/>
+                <core:Item key="java" text="Java"/>
+                <core:Item key="abap" text="ABAP"/>
+                <core:Item key="python" text="Python"/>
+                <core:Item key="sql" text="SQL"/>
+                <core:Item key="html" text="HTML/CSS"/>
+                <core:Item key="fiori" text="Fiori Design"/>
+              </items>
+            </MultiComboBox>
+
+            <Label text="Quantité :" class="sapUiSmallMarginEnd" width="120px"/>
+            <StepInput id="quantityStepInput" value="{oModel>/form/quantity}" min="1" max="999" step="1" displayValuePrecision="0" width="150px"/>
+            <Text text=" unité(s)" class="sapUiSmallMarginBegin"/>
+
+            <!-- ── TextArea : saisie multiligne ──────── -->
+            <!--
+                    TextArea pour les textes longs (notes, descriptions...).
+                    rows : hauteur en nombre de lignes.
+                    growing : la zone grandit automatiquement avec le contenu.
+                  -->
+            <Label text="{i18n>labelNotes}" labelFor="notesTextArea"/>
+            <TextArea id="notesTextArea" value="{/form/notes}" placeholder="{i18n>phNotes}" rows="4" growing="true" growingMaxLines="10" maxLength="500" showExceededText="true" width="100%" class="sapUiSmallMarginBottom"/>
+
+            <!-- Compteur de caractères en temps réel -->
+            <Text text="{= (500 - (${/form/notes} ? ${/form/notes}.length : 0)) + ' caractères restants'}"/>
+
+
+
+          </VBox>
+        </content>
+      </Panel>
+
+
+
+
+
+
+
+
+      <!-- ════════════════════════════════════════════════
+                 3b.2 — VALIDATION DE FORMULAIRE
+                 ValueState, valueStateText, MessagePopover
+            ═════════════════════════════════════════════════ -->
+      <Panel id="panelValidation" headerText="{i18n>panelValidationTitle}" class="sapUiResponsiveMargin" expandable="true" expanded="true">
+        <content>
+
+          <f:SimpleForm id="validationForm" editable="true" columnsXL="2" columnsL="2" columnsM="1" labelSpanXL="4" labelSpanL="4" labelSpanM="12" labelSpanS="12" emptySpanXL="0" emptySpanL="0" emptySpanM="0" emptySpanS="0" class="sapUiSmallMargin">
+            <f:content>
+
+              <core:Title text="Champs obligatoires (*)" />
+
+              <Label text="Prénom" labelFor="valFirstName" required="true" />
+              <Input id="valFirstName" placeholder="Prénom" required="true" change=".onFieldChange" width="100%">
+                <layoutData>
+                  <l:GridData span="XL2 L8 M4 S4" />
+                </layoutData>
+              </Input>
+
+              <Label text="Nom" labelFor="valLastName" required="true" />
+              <Input id="valLastName" placeholder="Nom" required="true" change=".onFieldChange" width="100%">
+                <layoutData>
+                  <l:GridData span="XL2 L8 M4 S4" />
+                </layoutData>
+              </Input>
+
+              <Label text="Email" labelFor="valEmail" required="true" />
+              <Input id="valEmail" type="Email" placeholder="email@domaine.com" required="true" change=".onEmailChange" width="100%">
+                <layoutData>
+                  <l:GridData span="XL2 L3 M4 S4" />
+                </layoutData>
+              </Input>
+
+              <Label text="Téléphone" labelFor="valPhone" />
+              <Input id="valPhone" type="Tel" placeholder="+216 XX XXX XXX" change=".onPhoneChange" width="100%">
+                <layoutData>
+                  <l:GridData span="XL2 L3 M4 S4" />
+                </layoutData>
+              </Input>
+
+            </f:content>
+          </f:SimpleForm>
+
+          <!-- Barre d'action -->
+          <HBox class="sapUiSmallMargin">
+            <Button text="{i18n>btnSave}" type="Emphasized" icon="sap-icon://save" press=".onValidateAndSave" class="sapUiSmallMarginEnd"/>
+            <Button text="{i18n>btnReset}" icon="sap-icon://refresh" press=".onResetValidation"/>
+          </HBox>
+
+        </content>
+      </Panel>
+
+
+
+
+
+
+
+      <!-- ════════════════════════════════════════════════
+                 3b.4 — TABLE AVEC TRI INTERACTIF
+                 Tri au clic sur les en-têtes de colonnes
+            ═════════════════════════════════════════════════ -->
+      <Panel id="panelSortableTable" headerText="3b.4 — Table avec tri interactif sur les colonnes" class="sapUiResponsiveMargin" expandable="true" expanded="true">
+        <content>
+
+          <tab:Table id="sortableTable" rows="{/sortableProducts}" class="sapUiSmallMargin" visibleRowCount="10">
+            <tab:rowSettingsTemplate>
+              <tab:RowSettings highlight="{= ${price} >= 90 ? 'Success' : 'Error'}" />
+            </tab:rowSettingsTemplate>
+
+
+            <tab:columns>
+              <tab:Column id="colName" sortProperty="name" filterProperty="name">
+                <Label text="Produit" />
+                <tab:template>
+                  <ObjectIdentifier title="{name}" text="{ref}" />
+                </tab:template>
+              </tab:Column>
+
+              <tab:Column id="colCat" sortProperty="category">
+                <Label text="Catégorie" />
+                <tab:template>
+                  <Text text="{category}" />
+                </tab:template>
+              </tab:Column>
+
+              <tab:Column id="colPrc" sortProperty="price" hAlign="End">
+                <Label text="Prix" />
+                <tab:template>
+                  <ObjectNumber number="{price}" unit="EUR" />
+                </tab:template>
+              </tab:Column>
+
+              <tab:Column id="colStk" sortProperty="stock" hAlign="Center">
+                <Label text="Stock" />
+                <tab:template>
+                  <Text text="{stock}" />
+                </tab:template>
+              </tab:Column>
+            </tab:columns>
+
+          </tab:Table>
+
+        </content>
+      </Panel>
+
+
+
+
+
+
+
+
+
+
+
+      <!-- ════════════════════════════════════════════════
+                 3b.5 — FEEDBACK : MessageStrip patterns
+            ═════════════════════════════════════════════════ -->
+      <Panel id="panelFeedback" headerText="3b.5 — Patterns de feedback utilisateur" class="sapUiResponsiveMargin" expandable="true" expanded="true">
+        <content>
+          <VBox class="sapUiSmallMargin">
+
+            <!-- MessageStrip : bannière inline non-bloquante -->
+            <MessageStrip id="infoStrip" text="ℹ️  MessageStrip Information — persistent, non-bloquant, inline." type="Information" showCloseButton="true" showIcon="true" class="sapUiSmallMarginBottom" />
+
+            <MessageStrip id="successStrip" text="✅  MessageStrip Success — confirmation d'une action réussie." type="Success" showCloseButton="true" showIcon="true" class="sapUiSmallMarginBottom" />
+
+            <MessageStrip id="warningStrip" text="⚠️  MessageStrip Warning — avertissement avant une action critique." type="Warning" showCloseButton="true" showIcon="true" class="sapUiSmallMarginBottom" />
+
+            <MessageStrip id="errorStrip" text="❌  MessageStrip Error — erreur de validation ou d'opération." type="Error" showCloseButton="true" showIcon="true" class="sapUiSmallMarginBottom" />
+
+            <!-- Boutons pour déclencher les différents feedbacks -->
+            <HBox wrap="Wrap" class="sapUiSmallMarginTop">
+              <Button text="MessageToast" icon="sap-icon://message-toast" press=".onShowToast" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
+              <Button text="MessageBox Info" icon="sap-icon://hint" press=".onShowInfo" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
+              <Button text="MessageBox Warning" icon="sap-icon://alert" press=".onShowWarning" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
+              <Button text="MessageBox Error" icon="sap-icon://error" type="Reject" press=".onShowError" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
+              <Button text="MessageBox Confirm" icon="sap-icon://question-mark" type="Emphasized" press=".onShowConfirm" class="sapUiSmallMarginBottom" />
+            </HBox>
+
+          </VBox>
+        </content>
+      </Panel>
+
+
+
+
+      <!-- Text text="{= ${oModel>/products/price} * ${oModel>/products/quantity} + ' EUR'}"/>
+      <Text text="{= ${oModel2>/user/name} + ' ' + ${oModel2>/user/lastName}}"/>
+      <Text text="{= ${/user/email} ? ${/user/email} : 'Non renseigné'}"/>
+      <VBox visible="{= ${oModel>/products}.length > 0}">
+      </VBox>
+      -->
+    </content>
+  </Page>
+
+</mvc:View>

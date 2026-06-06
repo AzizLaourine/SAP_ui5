@@ -1,0 +1,10 @@
+.mytitle	{
+	color:red;
+}
+.myMessageToast {
+    background-color: red;
+    color: #fff;
+    font-size: 16px;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
